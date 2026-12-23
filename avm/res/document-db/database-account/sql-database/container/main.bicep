@@ -65,9 +65,11 @@ param version int = 1
 @description('Optional. Enable/Disable usage telemetry for module.')
 param enableTelemetry bool = true
 
+var telemetryIdPrefix = loadJsonContent('metadata.json', 'telemetryIdPrefix')
+
 #disable-next-line no-deployments-resources
 resource avmTelemetry 'Microsoft.Resources/deployments@2025-04-01' = if (enableTelemetry) {
-  name: '46d3xbcp.res.doctdb-dbacct-sqldbcontainer.${replace('-..--..-', '.', '-')}.${substring(uniqueString(deployment().name), 0, 4)}'
+  name: '${telemetryIdPrefix}.${replace('-..--..-', '.', '-')}.${substring(uniqueString(deployment().name), 0, 4)}'
   properties: {
     mode: 'Incremental'
     template: {
@@ -108,7 +110,7 @@ resource container 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/container
         kind: kind
         version: kind == 'MultiHash' ? 2 : version
       }
-      ...contains(databaseAccount.properties.capabilities, 'EnableDynamicDataMasking')
+      ...contains(databaseAccount.properties.capabilities, { name: 'EnableDynamicDataMasking' })
         ? {
             dataMaskingPolicy: dataMaskingPolicy ?? {
               includedPaths: []
